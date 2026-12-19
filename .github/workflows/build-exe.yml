@@ -16,9 +16,9 @@ jobs:
         shell: pwsh
         run: |
           $ErrorActionPreference = "Stop"
-          $url = "https://aka.doubaocdn.com/s/vydYmPdnvE"
+          $url = "https://aka.doubaocdn.com/s/XT4WJGWTow"
           Invoke-WebRequest -Uri $url -OutFile serial_pro.py -UseBasicParsing -TimeoutSec 180
-          $want = "56317850c16b6d19cfce6a252ec7c8f80a0301231626def4a34de7ea1dc8bdf2"
+          $want = "b67d26e61ae833a22ae1f83d0b6d6ff4b3d951edfbb3112a654f280ff3d5f3dc"
           $got = (Get-FileHash serial_pro.py -Algorithm SHA256).Hash.ToLower()
           Write-Host "downloaded sha256=$got"
           if ($got -ne $want) { throw "source sha256 mismatch, abort" }
@@ -32,7 +32,7 @@ jobs:
         run: python -m pip install --upgrade pip pyserial pyinstaller
 
       - name: Build single-file exe
-        run: pyinstaller --noconfirm --clean --onefile --windowed --name SerialPro --hidden-import serial.tools.list_ports serial_pro.py
+        run: pyinstaller --noconfirm --clean --onefile --windowed --name SerialPro --hidden-import serial.tools.list_ports --hidden-import serial.tools.list_ports_windows serial_pro.py
 
       - name: Verify output
         shell: pwsh
@@ -43,7 +43,7 @@ jobs:
       - name: Publish to Release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v1.0.0
-          name: SerialPro v1.0.0
-          body: SerialPro 多功能串口助手 Windows 单文件版（Modbus RTU/TCP、脚本引擎、CSV 录波、项目配置）
+          tag_name: v1.1.0
+          name: SerialPro v1.1.0
+          body: SerialPro 多功能串口助手 Windows 单文件版 v1.1.0：端口可手输（COM7 / 7 / com7 均可）、新增 COM1-64 探测按钮、刷新时自动兜底探测、打开失败提示区分“端口不存在/被占用”。含 Modbus RTU+TCP、脚本引擎、CSV 录波、项目配置。
           files: dist/SerialPro.exe
