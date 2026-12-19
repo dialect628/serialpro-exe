@@ -1,0 +1,49 @@
+name: build-windows-exe
+
+on:
+  push:
+    branches: ["main", "master"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - name: Fetch source
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $url = "https://aka.doubaocdn.com/s/vydYmPdnvE"
+          Invoke-WebRequest -Uri $url -OutFile serial_pro.py -UseBasicParsing -TimeoutSec 180
+          $want = "56317850c16b6d19cfce6a252ec7c8f80a0301231626def4a34de7ea1dc8bdf2"
+          $got = (Get-FileHash serial_pro.py -Algorithm SHA256).Hash.ToLower()
+          Write-Host "downloaded sha256=$got"
+          if ($got -ne $want) { throw "source sha256 mismatch, abort" }
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install deps
+        run: python -m pip install --upgrade pip pyserial pyinstaller
+
+      - name: Build single-file exe
+        run: pyinstaller --noconfirm --clean --onefile --windowed --name SerialPro --hidden-import serial.tools.list_ports serial_pro.py
+
+      - name: Verify output
+        shell: pwsh
+        run: |
+          if (!(Test-Path "dist\SerialPro.exe")) { throw "build produced no exe" }
+          Get-Item dist\SerialPro.exe | Select-Object Name, Length
+
+      - name: Publish to Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.0
+          name: SerialPro v1.0.0
+          body: SerialPro 多功能串口助手 Windows 单文件版（Modbus RTU/TCP、脚本引擎、CSV 录波、项目配置）
+          files: dist/SerialPro.exe
