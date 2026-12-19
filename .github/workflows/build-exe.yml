@@ -16,9 +16,9 @@ jobs:
         shell: pwsh
         run: |
           $ErrorActionPreference = "Stop"
-          $url = "https://aka.doubaocdn.com/s/XT4WJGWTow"
+          $url = "https://aka.doubaocdn.com/s/y83Kn8ULnQ"
           Invoke-WebRequest -Uri $url -OutFile serial_pro.py -UseBasicParsing -TimeoutSec 180
-          $want = "b67d26e61ae833a22ae1f83d0b6d6ff4b3d951edfbb3112a654f280ff3d5f3dc"
+          $want = "0608e8af7a4a1bf50c81ee2ec3da8c37c06c3be13f6eb6ee03e67c42f88d30a5"
           $got = (Get-FileHash serial_pro.py -Algorithm SHA256).Hash.ToLower()
           Write-Host "downloaded sha256=$got"
           if ($got -ne $want) { throw "source sha256 mismatch, abort" }
@@ -43,7 +43,12 @@ jobs:
       - name: Publish to Release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v1.1.0
-          name: SerialPro v1.1.0
-          body: SerialPro 多功能串口助手 Windows 单文件版 v1.1.0：端口可手输（COM7 / 7 / com7 均可）、新增 COM1-64 探测按钮、刷新时自动兜底探测、打开失败提示区分“端口不存在/被占用”。含 Modbus RTU+TCP、脚本引擎、CSV 录波、项目配置。
+          tag_name: v1.2.0
+          name: SerialPro v1.2.0
+          body: |
+            v1.2.0 修复：定时发送/轮询时发送区为空会造成模态弹窗无限重复（刷屏死循环）。
+            - 自动循环里不再弹模态框，只写日志并自动停表
+            - 新增底部「■ 全停 (Esc)」急停按钮 + Esc 快捷键，一键停掉定时/循环/轮询/扫描
+            - 串口掉线、Modbus 参数不合法时轮询自动停止，不再空转
+            - 连接状态指示与全停按钮移到状态栏，小屏也不丢控件
           files: dist/SerialPro.exe
