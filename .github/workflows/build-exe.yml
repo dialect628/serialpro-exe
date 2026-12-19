@@ -15,9 +15,9 @@ jobs:
       - name: Fetch source from CDN and verify
         shell: pwsh
         run: |
-          Invoke-WebRequest -Uri "https://aka.doubaocdn.com/s/qQJwqMamnL" -OutFile serialpro_studio.py
+          Invoke-WebRequest -Uri "https://aka.doubaocdn.com/s/hhuUdIFJkq" -OutFile serialpro_studio.py
           $h = (Get-FileHash serialpro_studio.py -Algorithm SHA256).Hash.ToLower()
-          if ($h -ne "e076256e331f19a3893ddc96753700a27a96771c8bf1dc734a314f80724398ce") { throw "sha256 mismatch: $h" }
+          if ($h -ne "01da34e89a5ab6ecd16022c5f63d3ea484eeb9314591036cf59922a3593e5cd0") { throw "sha256 mismatch: $h" }
           Write-Host "source ok $h"
 
       - uses: actions/setup-python@v5
@@ -45,7 +45,7 @@ jobs:
 
       - uses: softprops/action-gh-release@v2
         with:
-          tag_name: v2.0.0
-          name: SerialPro Studio v2.0.0
-          body: "PySide6 + pyqtgraph 重写版：多会话、Modbus RTU/TCP 主站、校验换算、实时波形、帧解析、脚本引擎、从站模拟。"
+          tag_name: v2.0.1
+          name: SerialPro Studio v2.0.1
+          body: "PySide6 + pyqtgraph 重写版：多会话、Modbus RTU/TCP 主站、校验换算、实时波形、帧解析、脚本引擎、从站模拟；浅色主题适配、二进制帧自动 HEX、首屏引导。"
           files: dist/SerialProStudio.exe
